@@ -1,5 +1,5 @@
 import Elysia, { status } from "elysia";
-import { addSongSchema, changePlaylistCoverSchema, createPlaylistSchema, removeSongSchema, reorderPlaylistSchema, updatePlaylistSchema } from "./schema";
+import { addSongSchema, changePlaylistCoverSchema, createPlaylistSchema, playlistQuerySchema, removeSongSchema, reorderPlaylistSchema, updatePlaylistSchema } from "./schema";
 import { PlaylistService } from "./service";
 import { coverHeadersSchema, coverResponse } from "../../lib/http";
 
@@ -9,10 +9,10 @@ export const playlistRouter = new Elysia({prefix: 'playlists', tags: ['Playlists
         return playlist
     }, {body: createPlaylistSchema, detail: {summary: 'Create playlist'}} )
 
-    .get('', async () => {
-        const playlists = await PlaylistService.getAll()
+    .get('', async ({query}) => {
+        const playlists = await PlaylistService.getAll(query.title)
         return { playlists }
-    }, {detail: {summary: 'Get playlists'}})
+    }, {query: playlistQuerySchema, detail: {summary: 'Get playlists'}})
 
     .get(':id', async ({params}) => {
         const playlists = await PlaylistService.getById(params.id)

@@ -7,12 +7,14 @@ import { albums, songs } from "../../database/schema";
 import { filesDir, imagesDir } from "../../lib/constants";
 import { SortOptions } from "../../lib/types";
 import { extractTimestampToSeconds, lyricHeaderRegex, lyricLineRegex } from "../../lib/lyrics";
+import { containsText } from "../../lib/query";
 
 type SongSortOptions = SortOptions<typeof songs>
 
 export default class SongService {
-    static async getAll(sort: SongSortOptions) {
+    static async getAll(sort: SongSortOptions, title?: string) {
         const songList = await db.query.songs.findMany({
+            where: containsText(songs.title, title),
             with: {
                 album: {
                     columns: {

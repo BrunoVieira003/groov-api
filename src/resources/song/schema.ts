@@ -18,6 +18,7 @@ export const uploadBodySchema = t.Object({
 })
 
 export const songQuerySchema = t.Object({
+    title: t.Optional(t.String({ description: 'Filter songs whose title contains this text' })),
     sortField: t.UnionEnum(['title', 'createdAt', 'updatedAt'], { default: 'createdAt' }),
     sortOrder: t.UnionEnum(['asc', 'desc'], { default: 'asc' })
 })

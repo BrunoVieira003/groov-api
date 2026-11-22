@@ -5,15 +5,17 @@ import { NotFoundError } from "elysia"
 import { SortOptions } from "../../lib/types"
 import path from "node:path"
 import { imagesDir } from "../../lib/constants"
+import { containsText } from "../../lib/query"
 
 type ArtistSortOptions = SortOptions<typeof artists>
 
 export default class ArtistService {
-    static async getAll(sort: ArtistSortOptions) {
-        const artists = await db.query.artists.findMany({
+    static async getAll(sort: ArtistSortOptions, name?: string) {
+        const artistList = await db.query.artists.findMany({
+            where: containsText(artists.name, name),
             orderBy: (artists, order) => order[sort.order](artists[sort.field])
         })
-        return artists
+        return artistList
     }
 
     static async getById(id: string) {

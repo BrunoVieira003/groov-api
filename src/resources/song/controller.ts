@@ -13,7 +13,7 @@ export const songRouter = new Elysia({ prefix: '/songs', tags: ['Songs'] })
         const songs = await SongService.getAll({
             field: query.sortField,
             order: query.sortOrder
-        })
+        }, query.title)
         return { songs }
     }, { query: songQuerySchema, detail: {summary: 'Get songs'} })
 

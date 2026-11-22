@@ -1,5 +1,9 @@
 import { t } from "elysia";
 
+export const playlistQuerySchema = t.Object({
+    title: t.Optional(t.String({ description: 'Filter playlists whose title contains this text' }))
+})
+
 export const createPlaylistSchema = t.Object({
     title: t.String()
 })

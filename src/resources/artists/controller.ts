@@ -11,7 +11,7 @@ export const artistRouter = new Elysia({ prefix: '/artists', tags: ['Artists'] }
         const artists = await ArtistService.getAll({
             field: query.sortField,
             order: query.sortOrder
-        })
+        }, query.name)
 
         return { artists }
     }, { query: artistQuerySchema, detail: {summary: 'Get artists'} })

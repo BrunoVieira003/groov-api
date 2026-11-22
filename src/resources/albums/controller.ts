@@ -8,7 +8,7 @@ export const albumRouter = new Elysia({ prefix: 'albums', tags: ['Albums']})
         const albums = await AlbumService.getAll({
             field: query.sortField,
             order: query.sortOrder
-        })
+        }, query.title)
         return { albums }
     }, { query: albumQuerySchema, detail: {summary: 'Get albums'} })
 

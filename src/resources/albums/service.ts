@@ -5,6 +5,7 @@ import { NotFoundError } from "elysia"
 import path from "node:path"
 import { imagesDir } from "../../lib/constants"
 import { SortOptions } from "../../lib/types"
+import { containsText } from "../../lib/query"
 
 type AlbumSortOptions = SortOptions<typeof albums>
 
@@ -18,8 +19,9 @@ export class AlbumService {
         return path.join(imagesDir, 'album', `${album.id}.webp`)
     }
 
-    static async getAll(sort: AlbumSortOptions) {
+    static async getAll(sort: AlbumSortOptions, title?: string) {
         const albumList = await db.query.albums.findMany({
+            where: containsText(albums.title, title),
             columns: {
                 artistId: false
             },

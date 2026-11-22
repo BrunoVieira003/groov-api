@@ -5,6 +5,7 @@ import { NotFoundError } from "elysia";
 import { existsSync } from 'fs'
 import path from "path";
 import { imagesDir } from "../../lib/constants";
+import { containsText } from "../../lib/query";
 
 interface UpdatePlaylist {
     title?: string
@@ -20,8 +21,10 @@ export class PlaylistService {
         return playlist
     }
 
-    static async getAll() {
-        const playlistList = await db.query.playlists.findMany({})
+    static async getAll(title?: string) {
+        const playlistList = await db.query.playlists.findMany({
+            where: containsText(playlists.title, title)
+        })
 
         return playlistList
     }
