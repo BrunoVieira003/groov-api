@@ -21,13 +21,20 @@ Here's a list of all features that may be available in this project
 - ✅ Upload audio file
 - ✅ Unsynced Lyrics
 - ✅ Line Synced Lyrics
+- 💭 Word Synced Lyrics
 - 💭 Internacionalization
 
 ## Supported files
 - ✅ mp3
-- 💭 ogg
 - ✅ flac
-- 💭 wav
+- ✅ ogg
+- ✅ opus
+- ✅ m4a (AAC / ALAC)
+- ✅ aac
+- ✅ wav
+- ✅ aiff
+- 💭 wma
+- 💭 webm
 
 ## QoL Todo
 - DTO Mapping

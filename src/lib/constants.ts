@@ -7,4 +7,11 @@ export const imagesDir = path.join(process.cwd(), 'assets', 'images')
 export const supportedFileFormats = [
     'mp3',
     'flac',
+    'ogg',
+    'opus',
+    'm4a',
+    'aac',
+    'wav',
+    'aiff',
+    'aif',
 ]

@@ -1,8 +1,19 @@
-import { t } from "elysia";
+import { t } from "elysia"
+
+const uploadMimeTypes = [
+    'audio/mpeg',
+    'audio/flac', 'audio/x-flac',
+    'audio/ogg', 'audio/opus', 'audio/x-opus+ogg',
+    'audio/mp4', 'audio/x-m4a', 'audio/m4a',
+    'audio/aac', 'audio/x-aac',
+    'audio/wav', 'audio/x-wav', 'audio/vnd.wave',
+    'audio/aiff', 'audio/x-aiff',
+]
 
 export const uploadBodySchema = t.Object({
     file: t.File({
-        type: ['audio/mpeg', 'audio/flac', 'audio/x-flac']
+        type: uploadMimeTypes,
+        error: 'File format not supported'
     })
 })
 
