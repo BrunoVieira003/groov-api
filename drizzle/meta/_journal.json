@@ -8,6 +8,13 @@
       "when": 1792881187669,
       "tag": "0000_initial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796584658509,
+      "tag": "0001_fix_orphan_foreign_keys",
+      "breakpoints": true
     }
   ]
 }

@@ -26,7 +26,7 @@ export const albums = sqliteTable('albums', {
     title: text('name').notNull(),
     year: integer(),
     colors: colors('colors'),
-    artistId: uuid().references(() => artists.id, {onDelete: 'set null'}),
+    artistId: text().references(() => artists.id, {onDelete: 'set null'}),
 })
 
 export const songs = sqliteTable('songs', {
@@ -36,7 +36,7 @@ export const songs = sqliteTable('songs', {
     filename: text('filename').notNull().unique('song_filename_unique'),
     duration: integer('duration'),
     colors: colors('colors'),
-    albumId: uuid("album_id").references(() => albums.id, {onDelete: 'set null'}),
+    albumId: text("album_id").references(() => albums.id, {onDelete: 'set null'}),
     fingerprint: text('fingerprint'),
     ...timestamps
 });
@@ -58,8 +58,8 @@ export const artistsRelations = relations(artists, ({many}) => ({
 }))
 
 export const songsToArtists = sqliteTable('songs_to_artists', {
-    songId: uuid().notNull().references(() => songs.id, {onDelete: 'cascade'}),
-    artistId: uuid().notNull().references(() => artists.id, {onDelete: 'cascade'})
+    songId: text().notNull().references(() => songs.id, {onDelete: 'cascade'}),
+    artistId: text().notNull().references(() => artists.id, {onDelete: 'cascade'})
 }, (t) => [
     primaryKey({columns: [t.songId, t.artistId]})
 ])
@@ -86,8 +86,8 @@ export const playlistsRelations = relations(playlists, ({many}) => ({
 
 export const songsToPlaylists = sqliteTable('songs_to_playlists', {
     id: uuid().primaryKey(),
-    songId: uuid().notNull().references(() => songs.id, {onDelete: 'cascade'}),
-    playlistId: uuid().notNull().references(() => playlists.id, {onDelete: 'cascade'}),
+    songId: text().notNull().references(() => songs.id, {onDelete: 'cascade'}),
+    playlistId: text().notNull().references(() => playlists.id, {onDelete: 'cascade'}),
     trackNumber: integer()
 })
 

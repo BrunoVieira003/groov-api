@@ -7,3 +7,4 @@ const databaseUrl = Bun.env.DATABASE_URL ?? './data/groov.db'
 mkdirSync(path.dirname(path.resolve(databaseUrl)), { recursive: true })
 
 export const db = drizzle(databaseUrl, { schema })
+db.$client.run('PRAGMA foreign_keys = ON')
