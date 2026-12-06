@@ -92,9 +92,11 @@ export class PlaylistService {
     }
 
     static async delete(playlistId: string) {
-        const playlist = await this.getById(playlistId)
-
+        
         await db.delete(playlists).where(eq(playlists.id, playlistId))
+        
+        const playlistCoverFile = Bun.file(path.join(imagesDir, 'playlist',`${playlistId}.webp`))
+        await playlistCoverFile.delete()
     }
 
     static async addSong(playlistId: string, songId: string) {

@@ -14,4 +14,14 @@ export const supportedFileFormats = [
     'wav',
     'aiff',
     'aif',
+    'MP3',
+    'FLAC',
+    'OGG',
+    'OPUS',
+    'M4A',
+    'AAC',
+    'WAV',
+    'AIFF',
+    'AIF',
+
 ]
