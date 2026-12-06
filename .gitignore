@@ -3,6 +3,8 @@
 /images
 /assets
 *.db
+*.db-shm
+*.db-wal
 
 # dependencies
 /node_modules
