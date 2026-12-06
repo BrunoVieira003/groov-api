@@ -4,10 +4,7 @@ import { db } from '../../database';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { readFileQueue } from '../../lib/queues/read-file';
-import { pruneSongsQueue } from '../../lib/queues/prune-songs';
-import { pruneAssetsQueue } from '../../lib/queues/prune-assets';
-import { pruneAlbumsQueue } from '../../lib/queues/prune-albums';
-import { pruneArtistsQueue } from '../../lib/queues/prune-artists';
+import { pruneQueue } from '../../lib/queues/prune';
 
 function getAllFiles(dir: string, files: string[] = [], baseDir?: string): string[] {
     const absoluteDir = path.resolve(dir);
@@ -54,27 +51,8 @@ export default class TaskService {
         return { detectedFiles: filenames.length, tasks: jobs.map(j => j.id) }
     }
 
-    static async createPruneSongsTask() {
-        const filenames = (await db.query.songs.findMany()).map(s => s.filename)
-        const job = await pruneSongsQueue.add('prune-songs', { filenames })
-        return { songsAmount: filenames.length, taskId: job.id }
-    }
-
-    static async createPruneAlbumsTask() {
-        const job = await pruneAlbumsQueue.add('prune-albums', {})
+    static async createPruneTask(){
+        const job = await pruneQueue.add('prune', {})
         return { taskId: job.id }
-    }
-
-    static async createPruneArtistsTask() {
-        const job = await pruneArtistsQueue.add('prune-artists', {})
-        return { taskId: job.id }
-    }
-
-    static async createPruneAssetsTask() {
-        const files = (await readdir(imagesDir, { recursive: true, withFileTypes: true })).filter(f => f.isFile())
-        const filenames = files.map(f => path.relative(imagesDir, path.join(f.parentPath, f.name)))
-
-        const job = await pruneAssetsQueue.add('prune-songs', { filenames })
-        return { assetsAmount: filenames.length, taskId: job.id }
     }
 }
