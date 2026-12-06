@@ -23,7 +23,3 @@ export const reorderPlaylistSchema = t.Object({
 export const addSongSchema = t.Object({
     songId: t.String({format: 'uuid'})
 })
-
-export const removeSongSchema = t.Object({
-    relationId: t.String({format: 'uuid'})
-})
