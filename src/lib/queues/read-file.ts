@@ -33,6 +33,7 @@ async function saveCover(cover: IPicture, id: string, category: ImageCategory, o
     if (!shouldSave) return;
 
     await new Bun.Image(cover.data)
+        .resize(800, 800, { fit: 'inside', withoutEnlargement: true })
         .webp({ quality: 85 })
         .write(picturePath)
 
