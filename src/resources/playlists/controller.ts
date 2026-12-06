@@ -42,7 +42,9 @@ export const playlistRouter = new Elysia({prefix: 'playlists', tags: ['Playlists
     }, {detail: {summary: 'Delete playlist'}})
 
     .post(':id/song', async ({params, body}) => {
-        await PlaylistService.addSong(params.id, body.songId)
+        for(const songId of body.songIds){
+            await PlaylistService.addSong(params.id, songId)
+        }
         return status(201)
     }, {body: addSongSchema, detail: {summary: 'Add song to playlist'}})
 

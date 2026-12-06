@@ -21,5 +21,5 @@ export const reorderPlaylistSchema = t.Object({
 })
 
 export const addSongSchema = t.Object({
-    songId: t.String({format: 'uuid'})
+    songIds: t.Array(t.String({format: 'uuid'}))
 })
