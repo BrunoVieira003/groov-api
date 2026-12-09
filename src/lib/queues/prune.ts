@@ -107,3 +107,5 @@ pruneQueue.on('failed', (_, err) => {
 pruneQueue.on('completed', () => {
     console.log(`Pruning completed`)
 })
+
+await pruneQueue.cron('hour-prune', '*/10 * * * *', {})
