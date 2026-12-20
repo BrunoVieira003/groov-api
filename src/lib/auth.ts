@@ -38,8 +38,6 @@ export const auth = betterAuth({
     },
 
     plugins: [
-        admin({
-            adminUserIds: ["1"]
-        })
+        admin()
     ]
 });

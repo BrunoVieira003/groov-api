@@ -12,8 +12,11 @@ import { sql } from "drizzle-orm";
 import openapi from "@elysia/openapi";
 import { authRouter } from "./resources/auth-controller";
 import { allowAnyOrigin, trustedOrigins } from "./lib/auth";
+import { ensureAdminUser } from "./lib/seed";
 
 migrate(db, { migrationsFolder: './drizzle' })
+
+await ensureAdminUser()
 
 const app = new Elysia()
   .use(cors({
