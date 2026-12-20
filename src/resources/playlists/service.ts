@@ -13,25 +13,29 @@ interface UpdatePlaylist {
 
 
 export class PlaylistService {
-    static async create(title: string) {
+    static async create(title: string, userId: string) {
         const [playlist] = await db.insert(playlists).values({
-            title
+            title,
+            userId
         }).returning()
 
         return playlist
     }
 
-    static async getAll(title?: string) {
+    static async getAll(userId: string, title?: string) {
         const playlistList = await db.query.playlists.findMany({
-            where: containsText(playlists.title, title)
+            where: and(
+                eq(playlists.userId, userId),
+                containsText(playlists.title, title)
+            )
         })
 
         return playlistList
     }
 
-    static async getById(id: string) {
+    static async getById(id: string, userId: string) {
         const playlist = await db.query.playlists.findFirst({
-            where: eq(playlists.id, id),
+            where: and(eq(playlists.id, id), eq(playlists.userId, userId)),
             with: {
                 songs: {
                     orderBy: ({trackNumber}, { asc }) => [asc(trackNumber)],
@@ -81,8 +85,8 @@ export class PlaylistService {
         return path.join(imagesDir, 'playlist', `${playlist.id}.webp`)
     }
 
-    static async update(playlistId: string, data: UpdatePlaylist) {
-        const playlist = await this.getById(playlistId)
+    static async update(playlistId: string, userId: string, data: UpdatePlaylist) {
+        const playlist = await this.getById(playlistId, userId)
 
         await db.update(playlists)
         .set({
@@ -91,16 +95,17 @@ export class PlaylistService {
         .where(eq(playlists.id, playlistId))
     }
 
-    static async delete(playlistId: string) {
-        
+    static async delete(playlistId: string, userId: string) {
+        await this.getById(playlistId, userId)
+
         await db.delete(playlists).where(eq(playlists.id, playlistId))
-        
+
         const playlistCoverFile = Bun.file(path.join(imagesDir, 'playlist',`${playlistId}.webp`))
         await playlistCoverFile.delete()
     }
 
-    static async addSong(playlistId: string, songId: string) {
-        const playlist = await this.getById(playlistId)
+    static async addSong(playlistId: string, userId: string, songId: string) {
+        const playlist = await this.getById(playlistId, userId)
 
         const song = await db.query.songs.findFirst({ where: eq(songs.id, songId) })
         if (!song) {
@@ -125,13 +130,15 @@ export class PlaylistService {
         }
     }
 
-    static async removeSong(playlistId: string, relationId: string) {
+    static async removeSong(playlistId: string, userId: string, relationId: string) {
+        await this.getById(playlistId, userId)
+
         await db.delete(songsToPlaylists).where(and(
             eq(songsToPlaylists.playlistId, playlistId),
             eq(songsToPlaylists.id, relationId)
             )
         )
-        const playlist = await this.getById(playlistId)
+        const playlist = await this.getById(playlistId, userId)
 
         let nextTrackNumber = 1
         for(let song of playlist.songs){
@@ -146,9 +153,16 @@ export class PlaylistService {
 
     }
 
-    static async search(title: string) {
+    static async search(title: string, userId?: string) {
+        if (!userId) {
+            return []
+        }
+
         const playlistList = await db.query.playlists.findMany({
-            where: like(playlists.title, `%${title}%`),
+            where: and(
+                eq(playlists.userId, userId),
+                like(playlists.title, `%${title}%`)
+            ),
         })
 
         const result = playlistList.map((playlist) => {
@@ -161,8 +175,8 @@ export class PlaylistService {
         return result
     }
 
-    static async changeCover(playlistId: string, file: File) {
-        await this.getById(playlistId)
+    static async changeCover(playlistId: string, userId: string, file: File) {
+        await this.getById(playlistId, userId)
 
         const playlistsCoverFilepath = path.join(imagesDir, 'playlist', `${playlistId}.webp`)
         await new Bun.Image(file)
@@ -170,8 +184,8 @@ export class PlaylistService {
             .write(playlistsCoverFilepath)
     }
 
-    static async reorder(playlistId: string, relationIds: string[]){
-        await this.getById(playlistId)
+    static async reorder(playlistId: string, userId: string, relationIds: string[]){
+        await this.getById(playlistId, userId)
 
         let trackNumber = 1
         for(let id of relationIds){

@@ -7,8 +7,10 @@ import { filesDir, supportedFileFormats } from "../../lib/constants";
 import { coverHeadersSchema, coverResponse, streamFile } from "../../lib/http";
 import { readFileQueue } from "../../lib/queues/read-file";
 import { existsSync } from "node:fs";
+import { requireAuth } from "../../lib/session";
 
 export const songRouter = new Elysia({ prefix: '/songs', tags: ['Songs'] })
+    .use(requireAuth)
     .get('', async ({ query }) => {
         const songs = await SongService.getAll({
             field: query.sortField,
@@ -58,4 +60,4 @@ export const songRouter = new Elysia({ prefix: '/songs', tags: ['Songs'] })
         const job = await readFileQueue.add('read-file', { filename })
 
         return { taskId: job.id }
-    }, { body: uploadBodySchema, detail: {summary: 'Upload new song'} })
+    }, { body: uploadBodySchema, admin: true, detail: {summary: 'Upload new song'} })

@@ -22,6 +22,20 @@
       "when": 1797739531701,
       "tag": "0002_add_better_auth_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797745938664,
+      "tag": "0003_add_admin_plugin",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797746668412,
+      "tag": "0004_add_playlist_owner",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
 import { integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { user } from "./auth-schema";
 
 export * from './auth-schema'
 
@@ -80,10 +81,15 @@ export const songsToArtistsRelations = relations(songsToArtists, ({one}) => ({
 export const playlists = sqliteTable('playlists', {
     id: uuid().primaryKey(),
     title: text('title').notNull(),
+    userId: text('user_id').references(() => user.id, {onDelete: 'cascade'}),
 })
 
-export const playlistsRelations = relations(playlists, ({many}) => ({
-    songs: many(songsToPlaylists)
+export const playlistsRelations = relations(playlists, ({one, many}) => ({
+    songs: many(songsToPlaylists),
+    user: one(user, {
+        fields: [playlists.userId],
+        references: [user.id]
+    })
 }))
 
 export const songsToPlaylists = sqliteTable('songs_to_playlists', {

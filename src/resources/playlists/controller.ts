@@ -2,52 +2,55 @@ import Elysia, { status } from "elysia";
 import { addSongSchema, changePlaylistCoverSchema, createPlaylistSchema, playlistQuerySchema, reorderPlaylistSchema, updatePlaylistSchema } from "./schema";
 import { PlaylistService } from "./service";
 import { coverHeadersSchema, coverResponse } from "../../lib/http";
+import { requireAuth } from "../../lib/session";
 
 export const playlistRouter = new Elysia({prefix: 'playlists', tags: ['Playlists']})
-    .post('', async ({body}) => {
-        const playlist = await PlaylistService.create(body.title)
+    .use(requireAuth)
+
+    .post('', async ({body, user}) => {
+        const playlist = await PlaylistService.create(body.title, user.id)
         return playlist
-    }, {body: createPlaylistSchema, detail: {summary: 'Create playlist'}} )
+    }, {body: createPlaylistSchema, auth: true, detail: {summary: 'Create playlist'}} )
 
-    .get('', async ({query}) => {
-        const playlists = await PlaylistService.getAll(query.title)
+    .get('', async ({query, user}) => {
+        const playlists = await PlaylistService.getAll(user.id, query.title)
         return { playlists }
-    }, {query: playlistQuerySchema, detail: {summary: 'Get playlists'}})
+    }, {query: playlistQuerySchema, auth: true, detail: {summary: 'Get playlists'}})
 
-    .get(':id', async ({params}) => {
-        const playlists = await PlaylistService.getById(params.id)
+    .get(':id', async ({params, user}) => {
+        const playlists = await PlaylistService.getById(params.id, user.id)
         return playlists
-    }, {detail: {summary: 'Get playlist by id'}})
+    }, {auth: true, detail: {summary: 'Get playlist by id'}})
 
     .get('/:id/cover', async ({ params, headers }) => {
         const filepath = await PlaylistService.getCoverPathByPlaylistId(params.id)
         return coverResponse(filepath, headers['if-none-match'])
     }, {headers: coverHeadersSchema, detail: {summary: 'Get album cover by id'}})
 
-    .patch(':id', async ({params, body}) => {
-        await PlaylistService.update(params.id, body)
-    }, {body: updatePlaylistSchema, detail: {summary: 'Update playlist title'}})
+    .patch(':id', async ({params, body, user}) => {
+        await PlaylistService.update(params.id, user.id, body)
+    }, {body: updatePlaylistSchema, auth: true, detail: {summary: 'Update playlist title'}})
 
-    .patch(':id/cover', async ({params, body}) => {
-        await PlaylistService.changeCover(params.id, body.file)
-    }, {body: changePlaylistCoverSchema, detail: {summary: 'Update playlist cover'}})
+    .patch(':id/cover', async ({params, body, user}) => {
+        await PlaylistService.changeCover(params.id, user.id, body.file)
+    }, {body: changePlaylistCoverSchema, auth: true, detail: {summary: 'Update playlist cover'}})
 
-    .patch(':id/reorder', async ({params, body}) => {
-        await PlaylistService.reorder(params.id, body.relationIds)
-    }, {body: reorderPlaylistSchema, detail: {summary: 'Reorder playlist songs'}})
+    .patch(':id/reorder', async ({params, body, user}) => {
+        await PlaylistService.reorder(params.id, user.id, body.relationIds)
+    }, {body: reorderPlaylistSchema, auth: true, detail: {summary: 'Reorder playlist songs'}})
 
-    .delete(':id', async ({params}) => {
-        await PlaylistService.delete(params.id)
+    .delete(':id', async ({params, user}) => {
+        await PlaylistService.delete(params.id, user.id)
         return status(204)
-    }, {detail: {summary: 'Delete playlist'}})
+    }, {auth: true, detail: {summary: 'Delete playlist'}})
 
-    .post(':id/song', async ({params, body}) => {
+    .post(':id/song', async ({params, body, user}) => {
         for(const songId of body.songIds){
-            await PlaylistService.addSong(params.id, songId)
+            await PlaylistService.addSong(params.id, user.id, songId)
         }
         return status(201)
-    }, {body: addSongSchema, detail: {summary: 'Add song to playlist'}})
+    }, {body: addSongSchema, auth: true, detail: {summary: 'Add song to playlist'}})
 
-    .delete(':id/song/:relationId', async ({params}) => {
-        await PlaylistService.removeSong(params.id, params.relationId)
-    }, { detail: {summary: 'Remove song to playlist'}})
+    .delete(':id/song/:relationId', async ({params, user}) => {
+        await PlaylistService.removeSong(params.id, user.id, params.relationId)
+    }, { auth: true, detail: {summary: 'Remove song to playlist'}})

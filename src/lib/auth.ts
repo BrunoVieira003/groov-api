@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "../database";
 import { account, session, user, verification } from "../database/auth-schema";
+import { admin } from "better-auth/plugins";
 
 const configuredOrigins = (Bun.env.TRUSTED_ORIGINS ?? '')
     .split(',')
@@ -34,5 +35,11 @@ export const auth = betterAuth({
 
     advanced: {
         useSecureCookies: Bun.env.AUTH_SECURE_COOKIES === 'true'
-    }
+    },
+
+    plugins: [
+        admin({
+            adminUserIds: ["1"]
+        })
+    ]
 });
