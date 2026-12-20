@@ -10,14 +10,21 @@ import { playlistRouter } from "./resources/playlists/controller";
 import { albumRouter } from "./resources/albums/controller";
 import { sql } from "drizzle-orm";
 import openapi from "@elysia/openapi";
-
+import { authRouter } from "./resources/auth-controller";
+import { allowAnyOrigin, trustedOrigins } from "./lib/auth";
 
 migrate(db, { migrationsFolder: './drizzle' })
 
-
 const app = new Elysia()
-  .use(cors())
+  .use(cors({
+    origin: allowAnyOrigin ? true : trustedOrigins,
+    credentials: true,
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    preflight: true
+  }))
   .use(openapi({ path: '/docs', documentation: {info: {title: 'Groov API', version: '0.0.1'}} }))
+  .use(authRouter)
   .use(taskRouter)
   .use(songRouter)
   .use(artistRouter)

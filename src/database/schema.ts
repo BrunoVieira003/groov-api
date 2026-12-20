@@ -1,6 +1,8 @@
 import { relations } from "drizzle-orm";
 import { integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
+export * from './auth-schema'
+
 export interface Palette{
     vibrant: string | undefined
     darkVibrant: string | null | undefined
