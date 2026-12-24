@@ -52,14 +52,14 @@ export class PlaylistService {
         return playlistResult
     }
 
-    static async getById(id: string, userId: string) {
+    static async getById(id: string, userId: string, userOnly?: boolean) {
         const playlist = await db.query.playlists.findFirst({
             where: 
                 and(
                     eq(playlists.id, id), 
                     or(
                         eq(playlists.userId, userId), 
-                        eq(playlists.public, true)
+                        !userOnly ? eq(playlists.public, true) : undefined
                     )
                 ),
             with: {
@@ -123,7 +123,7 @@ export class PlaylistService {
     }
 
     static async update(playlistId: string, userId: string, data: UpdatePlaylist) {
-        const playlist = await this.getById(playlistId, userId)
+        const playlist = await this.getById(playlistId, userId, true)
 
         await db.update(playlists)
         .set({
@@ -134,7 +134,7 @@ export class PlaylistService {
     }
 
     static async delete(playlistId: string, userId: string) {
-        await this.getById(playlistId, userId)
+        await this.getById(playlistId, userId, true)
 
         await db.delete(playlists).where(eq(playlists.id, playlistId))
 
@@ -143,7 +143,7 @@ export class PlaylistService {
     }
 
     static async addSong(playlistId: string, userId: string, songId: string) {
-        const playlist = await this.getById(playlistId, userId)
+        const playlist = await this.getById(playlistId, userId, true)
 
         const song = await db.query.songs.findFirst({ where: eq(songs.id, songId) })
         if (!song) {
@@ -168,7 +168,7 @@ export class PlaylistService {
     }
 
     static async removeSong(playlistId: string, userId: string, relationId: string) {
-        await this.getById(playlistId, userId)
+        await this.getById(playlistId, userId, true)
 
         await db.delete(songsToPlaylists).where(and(
             eq(songsToPlaylists.playlistId, playlistId),
@@ -228,7 +228,7 @@ export class PlaylistService {
     }
 
     static async changeCover(playlistId: string, userId: string, file: File) {
-        await this.getById(playlistId, userId)
+        await this.getById(playlistId, userId, true)
 
         const playlistsCoverFilepath = path.join(imagesDir, 'playlist', `${playlistId}.webp`)
         await new Bun.Image(file)
@@ -237,7 +237,7 @@ export class PlaylistService {
     }
 
     static async reorder(playlistId: string, userId: string, relationIds: string[]){
-        await this.getById(playlistId, userId)
+        await this.getById(playlistId, userId, true)
 
         let trackNumber = 1
         for(let id of relationIds){
