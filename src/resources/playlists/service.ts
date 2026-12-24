@@ -203,12 +203,24 @@ export class PlaylistService {
                 ),
                 like(playlists.title, `%${title}%`)
             ),
+            with: {
+                user: {
+                    columns: {
+                        id: true,
+                        name: true
+                    }
+                }
+            }
         })
 
         const result = playlistList.map((playlist) => {
             return {
                 id: playlist.id,
                 title: playlist.title,
+                owner: {
+                    id: playlist.user?.id,
+                    name: playlist.user?.name
+                }
             }
         })
 
