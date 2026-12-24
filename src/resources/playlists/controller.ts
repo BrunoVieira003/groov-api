@@ -1,5 +1,5 @@
 import Elysia, { status } from "elysia";
-import { addSongSchema, changePlaylistCoverSchema, createPlaylistSchema, playlistQuerySchema, reorderPlaylistSchema, updatePlaylistSchema } from "./schema";
+import { addSongSchema, changePlaylistCoverSchema, createPlaylistSchema, playlistQuerySchema, reorderPlaylistSchema, updatePlaylistSchema, updatePlaylistVisibilitySchema } from "./schema";
 import { PlaylistService } from "./service";
 import { coverHeadersSchema, coverResponse } from "../../lib/http";
 import { requireAuth } from "../../lib/session";
@@ -13,14 +13,14 @@ export const playlistRouter = new Elysia({prefix: 'playlists', tags: ['Playlists
     }, {body: createPlaylistSchema, auth: true, detail: {summary: 'Create playlist'}} )
 
     .get('', async ({query, user}) => {
-        const playlists = await PlaylistService.getAll(user.id, query.title)
+        const playlists = await PlaylistService.getAll(user ? user.id : "", query.title)
         return { playlists }
-    }, {query: playlistQuerySchema, auth: true, detail: {summary: 'Get playlists'}})
+    }, {query: playlistQuerySchema, optionalAuth: true, detail: {summary: 'Get playlists'}})
 
     .get(':id', async ({params, user}) => {
-        const playlists = await PlaylistService.getById(params.id, user.id)
+        const playlists = await PlaylistService.getById(params.id, user ? user.id : "")
         return playlists
-    }, {auth: true, detail: {summary: 'Get playlist by id'}})
+    }, {optionalAuth: true, detail: {summary: 'Get playlist by id'}})
 
     .get('/:id/cover', async ({ params, headers }) => {
         const filepath = await PlaylistService.getCoverPathByPlaylistId(params.id)
@@ -30,6 +30,10 @@ export const playlistRouter = new Elysia({prefix: 'playlists', tags: ['Playlists
     .patch(':id', async ({params, body, user}) => {
         await PlaylistService.update(params.id, user.id, body)
     }, {body: updatePlaylistSchema, auth: true, detail: {summary: 'Update playlist title'}})
+
+    .patch(':id/visibility', async ({params, body, user}) => {
+        await PlaylistService.update(params.id, user.id, body)
+    }, {body: updatePlaylistVisibilitySchema, auth: true, detail: {summary: 'Update playlist visibility'}})
 
     .patch(':id/cover', async ({params, body, user}) => {
         await PlaylistService.changeCover(params.id, user.id, body.file)

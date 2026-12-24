@@ -81,6 +81,7 @@ export const songsToArtistsRelations = relations(songsToArtists, ({one}) => ({
 export const playlists = sqliteTable('playlists', {
     id: uuid().primaryKey(),
     title: text('title').notNull(),
+    public: integer({mode: 'boolean'}).default(false),
     userId: text('user_id').references(() => user.id, {onDelete: 'cascade'}),
 })
 

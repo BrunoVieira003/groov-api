@@ -1,0 +1,1 @@
+ALTER TABLE `playlists` ADD `public` integer DEFAULT false;

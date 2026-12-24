@@ -36,6 +36,13 @@
       "when": 1797746668412,
       "tag": "0004_add_playlist_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798116608316,
+      "tag": "0005_add_public_to_playlist",
+      "breakpoints": true
     }
   ]
 }

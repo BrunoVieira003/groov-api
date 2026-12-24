@@ -1,6 +1,6 @@
-import { and, eq, like } from "drizzle-orm";
+import { and, eq, like, or } from "drizzle-orm";
 import { db } from "../../database";
-import { playlists, songs, songsToPlaylists } from "../../database/schema";
+import { playlists, songs, songsToPlaylists, user } from "../../database/schema";
 import { NotFoundError } from "elysia";
 import { existsSync } from 'fs'
 import path from "path";
@@ -9,6 +9,7 @@ import { containsText } from "../../lib/query";
 
 interface UpdatePlaylist {
     title?: string
+    public?: boolean
 }
 
 
@@ -25,7 +26,10 @@ export class PlaylistService {
     static async getAll(userId: string, title?: string) {
         const playlistList = await db.query.playlists.findMany({
             where: and(
-                eq(playlists.userId, userId),
+                or(
+                    eq(playlists.userId, userId),
+                    eq(playlists.public, true)
+                ),
                 containsText(playlists.title, title)
             )
         })
@@ -35,8 +39,21 @@ export class PlaylistService {
 
     static async getById(id: string, userId: string) {
         const playlist = await db.query.playlists.findFirst({
-            where: and(eq(playlists.id, id), eq(playlists.userId, userId)),
+            where: 
+                and(
+                    eq(playlists.id, id), 
+                    or(
+                        eq(playlists.userId, userId), 
+                        eq(playlists.public, true)
+                    )
+                ),
             with: {
+                user: {
+                    columns: {
+                        id: true,
+                        name: true
+                    }
+                },
                 songs: {
                     orderBy: ({trackNumber}, { asc }) => [asc(trackNumber)],
                     with: {
@@ -70,6 +87,11 @@ export class PlaylistService {
         const result = {
             id: playlist.id,
             title: playlist.title,
+            public: playlist.public,
+            owner: {
+                id: playlist.user?.id,
+                name: playlist.user?.name,
+            },
             songs: playlist.songs.map(son => ({ ...son.song, trackNumber: son.trackNumber, relationId: son.id, authors: son.song.authors.map(aut => aut.artist) }))
         }
 
@@ -90,7 +112,8 @@ export class PlaylistService {
 
         await db.update(playlists)
         .set({
-            title: data.title ?? playlist.title
+            title: data.title ?? playlist.title,
+            public: data.public ?? playlist.public
         })
         .where(eq(playlists.id, playlistId))
     }
@@ -113,7 +136,6 @@ export class PlaylistService {
         }
 
         let nextTrackNumber = Math.max(...playlist.songs.map(s => s.trackNumber || -1), 0) + 1
-        console.log(nextTrackNumber)
         await db.insert(songsToPlaylists).values({
             playlistId,
             songId,
@@ -160,7 +182,10 @@ export class PlaylistService {
 
         const playlistList = await db.query.playlists.findMany({
             where: and(
-                eq(playlists.userId, userId),
+                or(
+                    eq(playlists.userId, userId),
+                    eq(playlists.public, true)
+                ),
                 like(playlists.title, `%${title}%`)
             ),
         })
