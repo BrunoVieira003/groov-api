@@ -29,7 +29,11 @@ export const searchLyricsQueue = new Bunqueue<SearchLyricsJobData>('search-lyric
         url.searchParams.set("level", "line")
 
 
-        const response = await fetch(url)
+        const response = await fetch(url, {
+            headers: {
+                "User-Agent": "Groov v1.0.0 (https://github.com/BrunoVieira003/groov-api)"
+            }
+        })
         if(response.status === 404 || !response.ok){
             console.log(response.status, await response.text())
             throw new Error(`Can't find lyrics to ${song.title} - ${song.authors.map(a => a.name).join(",")}`)
