@@ -31,10 +31,25 @@ export class PlaylistService {
                     eq(playlists.public, true)
                 ),
                 containsText(playlists.title, title)
-            )
+            ),
+            with: {
+                user: {
+                    columns: {
+                        id: true,
+                        name: true
+                    },
+                }
+            }
         })
-
-        return playlistList
+        const playlistResult = playlistList.map((p) => ({
+            id: p.id,
+            title: p.title,
+            owner: {
+                id: p.user?.id,
+                name: p.user?.name
+            }
+        }))
+        return playlistResult
     }
 
     static async getById(id: string, userId: string) {
