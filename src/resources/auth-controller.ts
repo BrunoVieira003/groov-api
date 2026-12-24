@@ -12,4 +12,6 @@ const betterAuthView = (context: Context) => {
     }
 }
 
-export const authRouter = new Elysia().all("/api/auth/*", betterAuthView, { parse: 'none' })
+export const authRouter = new Elysia({
+    tags: ['Auth']
+}).all("/api/auth/*", betterAuthView, { parse: 'none' })

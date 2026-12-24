@@ -16,4 +16,4 @@ export const taskRouter = new Elysia({ prefix: '/tasks', tags: ['Tasks'] })
     .post('lyrics/search', async ({body}) => {
         const result = await TaskService.createSearchLyricsTask(body.songId)
         return result
-    }, { body: searchLyricsBody, detail: {summary: 'Prune songs'} })
+    }, { body: searchLyricsBody, detail: {summary: 'Search for lyrics of song'} })
