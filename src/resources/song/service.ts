@@ -138,6 +138,7 @@ export default class SongService {
             createdAt: song.createdAt,
             updatedAt: song.updatedAt,
             album: song.album,
+            filename: song.filename,
             authors: song.authors.map(aut => aut.artist)
         }
     }

@@ -5,6 +5,7 @@ import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { readFileQueue } from '../../lib/queues/read-file';
 import { pruneQueue } from '../../lib/queues/prune';
+import { searchLyricsQueue } from '../../lib/queues/search-lyrics';
 
 function getAllFiles(dir: string, files: string[] = [], baseDir?: string): string[] {
     const absoluteDir = path.resolve(dir);
@@ -53,6 +54,11 @@ export default class TaskService {
 
     static async createPruneTask(){
         const job = await pruneQueue.add('prune', {})
+        return { taskId: job.id }
+    }
+
+    static async createSearchLyricsTask(songId: string){
+        const job = await searchLyricsQueue.add('prune', {songId})
         return { taskId: job.id }
     }
 }

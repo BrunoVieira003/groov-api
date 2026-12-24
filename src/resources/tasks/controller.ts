@@ -1,6 +1,6 @@
 import Elysia from "elysia";
 import TaskService from "./service";
-import { scanFolderBody } from "./schema";
+import { scanFolderBody, searchLyricsBody } from "./schema";
 import { requireAuth } from "../../lib/session";
 
 export const taskRouter = new Elysia({ prefix: '/tasks', tags: ['Tasks'] })
@@ -13,3 +13,7 @@ export const taskRouter = new Elysia({ prefix: '/tasks', tags: ['Tasks'] })
         const result = await TaskService.createPruneTask()
         return result
     }, { admin: true, detail: {summary: 'Prune songs'} })
+    .post('lyrics/search', async ({body}) => {
+        const result = await TaskService.createSearchLyricsTask(body.songId)
+        return result
+    }, { body: searchLyricsBody, detail: {summary: 'Prune songs'} })

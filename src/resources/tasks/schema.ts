@@ -13,3 +13,7 @@ export const getProgressParams = t.Object({
 export const scanFolderBody = t.Object({
     skipScanned: t.BooleanString({ default: true })
 })
+
+export const searchLyricsBody = t.Object({
+    songId: t.String({format: 'uuid'})
+})
