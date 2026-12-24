@@ -23,12 +23,12 @@ export class PlaylistService {
         return playlist
     }
 
-    static async getAll(userId: string, title?: string) {
+    static async getAll(userId: string, title?: string, userOnly?: boolean) {
         const playlistList = await db.query.playlists.findMany({
             where: and(
                 or(
                     eq(playlists.userId, userId),
-                    eq(playlists.public, true)
+                    !userOnly ? eq(playlists.public, true) : undefined
                 ),
                 containsText(playlists.title, title)
             ),

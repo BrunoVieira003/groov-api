@@ -13,7 +13,7 @@ export const playlistRouter = new Elysia({prefix: 'playlists', tags: ['Playlists
     }, {body: createPlaylistSchema, auth: true, detail: {summary: 'Create playlist'}} )
 
     .get('', async ({query, user}) => {
-        const playlists = await PlaylistService.getAll(user ? user.id : "", query.title)
+        const playlists = await PlaylistService.getAll(user ? user.id : "", query.title, query.userOnly)
         return { playlists }
     }, {query: playlistQuerySchema, optionalAuth: true, detail: {summary: 'Get playlists'}})
 
