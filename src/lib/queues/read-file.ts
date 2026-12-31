@@ -8,6 +8,7 @@ import { db } from "../../database";
 import { and, eq } from "drizzle-orm";
 import { existsSync } from "node:fs";
 import whitelist from '../artist-whitelist.yml'
+import { taskEvents } from "./task-events";
 
 const dividers = whitelist.artistDividers as string[]
 const artistExactWhitelist = whitelist.artistExactMatch as string[]
@@ -276,9 +277,22 @@ readFileQueue.on('active', (job) => {
 readFileQueue.on('failed', (job, error) => {
     console.log(`Reading ${job.data.filename} failed. ${error.message}`)
     console.groupEnd()
+    taskEvents.publish({
+        taskId: job.id,
+        queue: job.queueName,
+        label: `${job.data.filename} failed to scan`,
+        status: 'failed',
+        error: error.message
+    })
 })
 
 readFileQueue.on('completed', (job) => {
     console.log(`${job.data.filename} successfully read`)
     console.groupEnd()
+    taskEvents.publish({
+        taskId: job.id,
+        queue: job.queueName,
+        label: `${job.data.filename} scanned`,
+        status: 'completed',
+    })
 })

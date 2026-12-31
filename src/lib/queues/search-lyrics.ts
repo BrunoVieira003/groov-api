@@ -3,6 +3,7 @@ import SongService from "../../resources/song/service";
 import { fetch } from "bun";
 import path from "path";
 import { filesDir } from "../constants";
+import { taskEvents } from "./task-events";
 
 export interface SearchLyricsJobData {
     songId: string
@@ -54,10 +55,21 @@ export const searchLyricsQueue = new Bunqueue<SearchLyricsJobData>('search-lyric
     }
 })
 
-searchLyricsQueue.on('failed', (err) => {
-    console.log('Error searching for lyrics', err)
+searchLyricsQueue.on('failed', (job, err) => {
+    taskEvents.publish({
+        taskId: job.id,
+        queue: job.queueName,
+        label: `Failed to find lyrics for song ${job.data.songId}`,
+        status: 'failed',
+        error: err.message
+    })
 })
 
 searchLyricsQueue.on('completed', (job) => {
-    console.log(`Downloaded lyrics to song ${job.data.songId} completed`)
+    taskEvents.publish({
+        taskId: job.id,
+        queue: job.queueName,
+        label: `Lyrics added for song ${job.data.songId}`,
+        status: 'completed'
+    })
 })

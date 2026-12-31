@@ -6,6 +6,7 @@ import { filesDir, imagesDir } from "../constants";
 import { db } from "../../database";
 import { albums, artists, songs } from "../../database/schema";
 import { eq } from "drizzle-orm";
+import { taskEvents } from "./task-events";
 
 export const pruneQueue = new Bunqueue('prune', {
     embedded: true,
@@ -100,12 +101,32 @@ export const pruneQueue = new Bunqueue('prune', {
     }
 })
 
-pruneQueue.on('failed', (_, err) => {
-    console.log(`Pruning failed`, err)
+pruneQueue.on('active', (job) => {
+    taskEvents.publish({
+        taskId: job.id,
+        queue: job.queueName,
+        label: 'Pruning started',
+        status: 'active',
+    })
 })
 
-pruneQueue.on('completed', () => {
-    console.log(`Pruning completed`)
+pruneQueue.on('failed', (job, err) => {
+    taskEvents.publish({
+        taskId: job.id,
+        queue: job.queueName,
+        label: 'Pruning failed',
+        status: 'failed',
+        error: err.message
+    })
+})
+
+pruneQueue.on('completed', (job) => {
+    taskEvents.publish({
+        taskId: job.id,
+        queue: job.queueName,
+        label: 'Pruning complete',
+        status: 'completed',
+    })
 })
 
 await pruneQueue.cron('hour-prune', '*/10 * * * *', {})
