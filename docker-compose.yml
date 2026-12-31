@@ -1,6 +1,6 @@
 services:
   api:
-    image: groov-api:sqlite
+    image: docker.io/brunovieira003/groov-api:nightly
     build: .
     ports:
       - 3000:3000
