@@ -54,7 +54,8 @@ export class AlbumService {
                                 artist: true
                             }
                         }
-                    }
+                    },
+                    orderBy: ({trackNumber}, { asc }) => [asc(trackNumber)]
                 }
             }
         })

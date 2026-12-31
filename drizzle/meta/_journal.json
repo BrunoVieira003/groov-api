@@ -43,6 +43,13 @@
       "when": 1798116608316,
       "tag": "0005_add_public_to_playlist",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798747639881,
+      "tag": "0006_add_trackNumber",
+      "breakpoints": true
     }
   ]
 }

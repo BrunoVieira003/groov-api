@@ -40,6 +40,7 @@ export const songs = sqliteTable('songs', {
     duration: integer('duration'),
     colors: colors('colors'),
     albumId: text("album_id").references(() => albums.id, {onDelete: 'set null'}),
+    trackNumber: integer(),
     fingerprint: text('fingerprint'),
     ...timestamps
 });

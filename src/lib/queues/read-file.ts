@@ -225,10 +225,13 @@ export const readFileQueue = new Bunqueue<ReadFileJobData>('read-file', {
         let album: Awaited<ReturnType<typeof saveAlbum> >| undefined
         if (metadata.common.album) {
             album = await saveAlbum(metadata.common.album)
-            console.log('- Album', album.title)
+            console.log('- Album', album.title, metadata.common.track.no ? `Track ${metadata.common.track.no}` : '')
             
             await db.update(songs)
-            .set({ albumId: album.id })
+            .set({ 
+                albumId: album.id,
+                trackNumber: metadata.common.track.no
+            })
                 .where(eq(songs.id, song.id))
                 .execute()
 
