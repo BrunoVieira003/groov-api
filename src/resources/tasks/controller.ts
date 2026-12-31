@@ -18,6 +18,10 @@ export const taskRouter = new Elysia({ prefix: '/tasks', tags: ['Tasks'] })
         const result = await TaskService.createSearchLyricsTask(body.songId)
         return result
     }, { body: searchLyricsBody, detail: {summary: 'Search for lyrics of song'} })
+    .post('lyrics/search-missing', async () => {
+        const result = await TaskService.createMissingLyricsTask()
+        return result
+    }, { admin: true, detail: {summary: 'Search lyrics for all songs without them'} })
 
     .get('events', async function* ({request, set}){
         set.headers['cache-control'] = 'no-cache'

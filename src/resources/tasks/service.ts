@@ -7,6 +7,8 @@ import { readFileQueue } from '../../lib/queues/read-file';
 import { pruneQueue } from '../../lib/queues/prune';
 import { searchLyricsQueue } from '../../lib/queues/search-lyrics';
 import { scanFlow } from '../../lib/queues/scan-folder';
+import { missingLyricsFlow } from '../../lib/queues/missing-lyrics';
+import { findLyricsFile } from '../../lib/lyrics';
 import { taskEvents } from '../../lib/queues/task-events';
 
 function getAllFiles(dir: string, files: string[] = [], baseDir?: string): string[] {
@@ -86,5 +88,47 @@ export default class TaskService {
     static async createSearchLyricsTask(songId: string){
         const job = await searchLyricsQueue.add('prune', {songId})
         return { taskId: job.id }
+    }
+
+    static async createMissingLyricsTask(){
+        const storedSongs = await db.query.songs.findMany({
+            columns: { id: true, title: true, filename: true }
+        })
+        const missing = storedSongs.filter(song => !findLyricsFile(song.filename))
+
+        const searchId = crypto.randomUUID()
+
+        // published before the flow is created, since with no songs it completes right away
+        taskEvents.publish({
+            taskId: searchId,
+            queue: 'missing-lyrics',
+            label: `Searching lyrics for ${missing.length} songs`,
+            status: 'active',
+        })
+
+        await missingLyricsFlow.add<Record<string, unknown>>({
+            name: 'missing-lyrics',
+            queueName: 'missing-lyrics',
+            data: {
+                total: missing.length,
+                searchId
+            },
+            children: missing.map(song => ({
+                name: song.title,
+                queueName: 'search-lyrics',
+                opts: {
+                    // 'failed' is emitted on every attempt, so a single one keeps one update per song
+                    attempts: 1,
+                    ignoreDependencyOnFailure: true
+                },
+                data: {
+                    songId: song.id,
+                    title: song.title,
+                    searchId
+                }
+            }))
+        })
+
+        return { songs: missing.length, taskId: searchId }
     }
 }

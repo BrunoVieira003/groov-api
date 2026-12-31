@@ -6,7 +6,7 @@ import { eq, like } from "drizzle-orm";
 import { albums, songs } from "../../database/schema";
 import { filesDir, imagesDir } from "../../lib/constants";
 import { SortOptions } from "../../lib/types";
-import { extractTimestampToSeconds, lyricHeaderRegex, lyricLineRegex } from "../../lib/lyrics";
+import { extractTimestampToSeconds, findLyricsFile, lyricHeaderRegex, lyricLineRegex } from "../../lib/lyrics";
 import { containsText } from "../../lib/query";
 
 type SongSortOptions = SortOptions<typeof songs>
@@ -67,16 +67,7 @@ export default class SongService {
             throw new NotFoundError('Song not found')
         }
 
-        const basePath = song.filename.slice(0, song.filename.length - path.extname(song.filename).length)
-        let lyricFilepath: string | undefined
-        for (let ext of ['txt', 'lrc']) {
-            const filepath = path.join(filesDir, `${basePath}.${ext}`)
-            if (fs.existsSync(filepath)) {
-                lyricFilepath = filepath
-                break
-            }
-        }
-
+        const lyricFilepath = findLyricsFile(song.filename)
         if (!lyricFilepath) {
             throw new NotFoundError('No lyric file found for this song')
         }

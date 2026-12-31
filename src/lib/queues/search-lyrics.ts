@@ -7,6 +7,8 @@ import { taskEvents } from "./task-events";
 
 export interface SearchLyricsJobData {
     songId: string
+    title?: string
+    searchId?: string
 }
 
 export const searchLyricsQueue = new Bunqueue<SearchLyricsJobData>('search-lyrics', {
@@ -56,6 +58,18 @@ export const searchLyricsQueue = new Bunqueue<SearchLyricsJobData>('search-lyric
 })
 
 searchLyricsQueue.on('failed', (job, err) => {
+    const {searchId, songId, title} = job.data
+    if(searchId){
+        taskEvents.publish({
+            taskId: searchId,
+            queue: 'missing-lyrics',
+            label: `Failed to find lyrics for ${title ?? songId}`,
+            status: 'active',
+            error: err.message
+        }, {buffer: false})
+        return
+    }
+
     taskEvents.publish({
         taskId: job.id,
         queue: job.queueName,
@@ -66,6 +80,17 @@ searchLyricsQueue.on('failed', (job, err) => {
 })
 
 searchLyricsQueue.on('completed', (job) => {
+    const {searchId, songId, title} = job.data
+    if(searchId){
+        taskEvents.publish({
+            taskId: searchId,
+            queue: 'missing-lyrics',
+            label: `Lyrics added for ${title ?? songId}`,
+            status: 'active',
+        }, {buffer: false})
+        return
+    }
+
     taskEvents.publish({
         taskId: job.id,
         queue: job.queueName,
