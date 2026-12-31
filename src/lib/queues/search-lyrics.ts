@@ -59,7 +59,7 @@ searchLyricsQueue.on('failed', (job, err) => {
     taskEvents.publish({
         taskId: job.id,
         queue: job.queueName,
-        label: `Failed to find lyrics for song ${job.data.songId}`,
+        label: 'Failed to find lyrics for song',
         status: 'failed',
         error: err.message
     })
