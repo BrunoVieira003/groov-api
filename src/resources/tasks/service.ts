@@ -6,6 +6,8 @@ import path from 'node:path';
 import { readFileQueue } from '../../lib/queues/read-file';
 import { pruneQueue } from '../../lib/queues/prune';
 import { searchLyricsQueue } from '../../lib/queues/search-lyrics';
+import { scanFlow } from '../../lib/queues/scan-folder';
+import { taskEvents } from '../../lib/queues/task-events';
 
 function getAllFiles(dir: string, files: string[] = [], baseDir?: string): string[] {
     const absoluteDir = path.resolve(dir);
@@ -42,14 +44,38 @@ export default class TaskService {
             return false
         })
 
-        const jobs = await readFileQueue.addBulk(songFiles.map(filename => {
-            return {
-                name: filename,
-                data: { filename, skipScanned },
-            }
-        }))
+        const scanId = crypto.randomUUID()
 
-        return { detectedFiles: filenames.length, tasks: jobs.map(j => j.id) }
+        const flow = await scanFlow.add<Record<string, unknown>>({
+            name: 'scan-folder',
+            queueName: 'scan-folder',
+            data: {
+                total: songFiles.length,
+                skipScanned,
+                scanId
+            },
+            children: songFiles.map(filename => ({
+                name: filename,
+                queueName: 'read-file',
+                opts: {
+                    ignoreDependencyOnFailure: true
+                },
+                data: {
+                    filename,
+                    skipScanned,
+                    scanId
+                }
+            }))
+        })
+
+        taskEvents.publish({
+            taskId: scanId,
+            queue: 'scan-folder',
+            label: `Scan started`,
+            status: 'active',
+        })
+
+        return { files: songFiles.length, task: flow.job.id }
     }
 
     static async createPruneTask(){

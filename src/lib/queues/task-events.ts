@@ -14,15 +14,17 @@ class TaskEventHub extends EventEmitter{
     private seq = 0
     private buffer: TaskEvent[] = []
 
-    publish(e: Omit<TaskEvent, 'id' | 'at'>){
+    publish(e: Omit<TaskEvent, 'id' | 'at'>, opts?: {buffer?: boolean}){
         const event: TaskEvent = {
             ...e, 
             id: ++this.seq,
             at: new Date().toISOString()
         }
-        this.buffer.push(event)
-        if(this.buffer.length > 200){
-            this.buffer.shift()
+        if(opts?.buffer !== false){
+            this.buffer.push(event)
+            if(this.buffer.length > 200){
+                this.buffer.shift()
+            }
         }
         
         this.emit('task', event)

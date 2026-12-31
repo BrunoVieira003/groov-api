@@ -16,7 +16,8 @@ const artistCompositeWhitelist = whitelist.artistCompositeMatch as Record<string
 
 export interface ReadFileJobData {
     filename: string,
-    skipScanned?: boolean
+    skipScanned?: boolean,
+    scanId?: string
 }
 
 type ImageCategory = 'song' | 'album' | 'artist'
@@ -289,10 +290,23 @@ readFileQueue.on('failed', (job, error) => {
 readFileQueue.on('completed', (job) => {
     console.log(`${job.data.filename} successfully read`)
     console.groupEnd()
-    taskEvents.publish({
-        taskId: job.id,
-        queue: job.queueName,
-        label: `${job.data.filename} scanned`,
-        status: 'completed',
-    })
+
+    const {scanId} = job.data
+    console.log(job.data.filename, scanId)
+    if(scanId){
+        taskEvents.publish({
+            taskId: scanId,
+            queue: 'scan-folder',
+            label: `${job.data.filename} scanned`,
+            status: 'active',
+        }, {buffer: false})
+    }else{
+        taskEvents.publish({
+            taskId: job.id,
+            queue: job.queueName,
+            label: `${job.data.filename} scanned`,
+            status: 'completed',
+        })
+    }
+
 })
